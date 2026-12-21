@@ -1,0 +1,597 @@
+@use 'variables' as *;
+
+// Базовый сброс стилей
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+// Макросетка страницы (CSS Grid + Mobile First)
+.page {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+        "header"
+        "main"
+        "aside"
+        "footer";
+    gap: $gap-lg;
+    min-height: 100vh;
+    font-family: $font-main;
+    font-size: $font-size;
+    line-height: $line-height;
+    color: $color-text;
+    background-color: $bg-body;
+
+    &__header {
+        grid-area: header;
+    }
+
+    &__main {
+        grid-area: main;
+        width: 100%;
+        padding: 0 $gap-md;
+    }
+
+    &__aside {
+        grid-area: aside;
+        margin: 0 $gap-md;
+    }
+
+    &__footer {
+        grid-area: footer;
+    }
+
+    // Фиксированная кнопка помощи приюту
+    &__donate-btn {
+        position: fixed;
+        right: 0;
+        bottom: $gap-lg;
+        z-index: 100;
+    }
+
+    // Планшеты (от 768px): двухколоночная сетка main + aside
+    @media (min-width: 768px) {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        grid-template-areas:
+            "header header"
+            "main aside"
+            "footer footer";
+        max-width: $max-width-tablet;
+        margin: 0 auto;
+
+        &__main {
+            padding-right: 0;
+        }
+
+        &__aside {
+            margin: 0 $gap-md 0 0;
+            align-self: start;
+        }
+
+        &__donate-btn {
+            bottom: auto;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    }
+
+    // Настольные мониторы (от 1200px)
+    @media (min-width: 1200px) {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        max-width: $max-width-desktop;
+    }
+}
+
+// Кнопка пожертвования (Flexbox)
+.donate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: $gap-sm;
+    padding: 12px 16px;
+    background-color: $color-accent;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: $radius 0 0 $radius;
+    box-shadow: 0 4px 12px rgba(59, 58, 56, 0.12);
+    transition: background-color $transition, padding-right $transition;
+
+    &:hover {
+        background-color: $color-accent-dark;
+        padding-right: 22px;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $color-text;
+        outline-offset: 2px;
+    }
+}
+
+// Шапка
+// Основная область (Flexbox-колонка секций)
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-lg;
+}
+
+// Секция-карточка
+.section {
+    background-color: $bg-card;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: $gap-md;
+
+    @media (min-width: 768px) {
+        padding: $gap-lg;
+    }
+
+    &__title {
+        margin: 0 0 $gap-md;
+        font-size: 21px;
+        color: $color-primary-dark;
+    }
+
+    &__subtitle {
+        margin: 0 0 $gap-sm;
+        font-size: 18px;
+        color: $color-primary-dark;
+    }
+
+    &__text {
+        margin: 0 0 $gap-md;
+    }
+
+    &__category {
+        margin-top: $gap-lg;
+    }
+}
+
+// Список преимуществ на главной (Flexbox)
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-md;
+}
+
+.info-card {
+    background-color: $bg-soft;
+    border-left: 4px solid $color-primary;
+    padding: $gap-md;
+    border-radius: 0 8px 8px 0;
+
+    &__title {
+        margin: 0 0 4px;
+        font-size: 17px;
+    }
+
+    &__text {
+        margin: 0;
+        color: $color-text-muted;
+    }
+}
+
+// Список навигации на главной
+.nav-guide {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-sm;
+    margin: 0;
+    padding-left: 20px;
+
+    &__link {
+        color: $color-primary-dark;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            color: $color-accent-dark;
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 3px solid $color-accent;
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Категория в каталоге
+.category {
+    &__title {
+        margin: 0 0 $gap-md;
+        font-size: 19px;
+        color: $color-text;
+        border-bottom: 1px solid $color-border;
+        padding-bottom: 6px;
+    }
+}
+
+// Вариант 11: адаптивная Grid-сетка карточек питомцев с auto-fit и minmax
+.pet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: $gap-md;
+}
+
+// Карточка питомца (Flexbox внутри карточки + адаптивное фото)
+.pet-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: $bg-soft;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: $gap-md;
+    transition: transform $transition, box-shadow $transition;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 58, 56, 0.08);
+    }
+
+    &__image-link {
+        display: block;
+        margin-bottom: $gap-sm;
+        border-radius: 6px;
+        overflow: hidden;
+
+        &:focus-visible {
+            outline: 3px solid $color-accent;
+            outline-offset: 2px;
+        }
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    &__title {
+        margin: 0 0 6px;
+        font-size: 18px;
+        color: $color-primary-dark;
+    }
+
+    &__text {
+        margin: 0 0 $gap-md;
+        flex-grow: 1;
+    }
+
+    &__link {
+        align-self: flex-start;
+    }
+
+    &__ribbon {
+        position: absolute;
+        top: 14px;
+        right: -32px;
+        width: 120px;
+        padding: 3px 0;
+        background-color: $color-primary;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        letter-spacing: 0.5px;
+        transform: rotate(45deg);
+    }
+
+    &_adopted {
+        background-color: #f5f3ef;
+    }
+}
+
+// Детальная страница питомца
+.pet-profile {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-md;
+    background-color: $bg-card;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    padding: $gap-md;
+
+    @media (min-width: 768px) {
+        padding: $gap-lg;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 24px;
+        color: $color-primary-dark;
+    }
+
+    &__figure {
+        margin: 0;
+        padding: $gap-sm;
+        background-color: $bg-soft;
+        border: 1px solid $color-border;
+        border-radius: 8px;
+        max-width: 440px;
+    }
+
+    &__gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $gap-md;
+    }
+
+    &__figure_gallery {
+        flex: 1 1 200px;
+        max-width: 260px;
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    &__caption {
+        margin-top: 6px;
+        font-size: 14px;
+        color: $color-text-muted;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $gap-sm;
+    }
+}
+
+// Кнопки
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color $transition, border-color $transition;
+
+    &_primary {
+        background-color: $color-primary;
+        color: #ffffff;
+
+        &:hover {
+            background-color: $color-primary-dark;
+        }
+    }
+
+    &_secondary {
+        background-color: $bg-card;
+        color: $color-text;
+        border-color: $color-border;
+
+        &:hover {
+            background-color: $bg-soft;
+        }
+    }
+
+    &:focus-visible {
+        outline: 3px solid $color-accent;
+        outline-offset: 2px;
+    }
+}
+
+// Обёртка таблицы для узких экранов
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    &__caption {
+        margin-bottom: $gap-sm;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    &__th,
+    &__td {
+        border: 1px solid $color-border;
+        padding: 10px 12px;
+        text-align: left;
+    }
+
+    &__th {
+        background-color: $color-primary;
+        color: #ffffff;
+        font-weight: 600;
+
+        &_row {
+            background-color: $bg-soft;
+            color: $color-text;
+        }
+    }
+
+    &__td_footer {
+        background-color: $bg-soft;
+        font-weight: 600;
+    }
+}
+
+.highlight {
+    padding: 2px 6px;
+    border-radius: 4px;
+
+    &_done {
+        background-color: $color-done;
+    }
+
+    &_pending {
+        background-color: $color-pending;
+    }
+}
+
+// Форма анкеты (Flexbox)
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-md;
+
+    &__fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-md;
+        border: 1px solid $color-border;
+        border-radius: 8px;
+        padding: $gap-md;
+        margin: 0;
+    }
+
+    &__legend {
+        padding: 0 $gap-sm;
+        font-weight: 600;
+        color: $color-primary-dark;
+    }
+
+    &__row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__label {
+        font-weight: 600;
+    }
+
+    // Вариант 11: радиокнопки в колонку на мобильных и в горизонтальный ряд на ПК
+    &__radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-sm;
+
+        @media (min-width: 768px) {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: $gap-lg;
+        }
+    }
+
+    &__radio-item,
+    &__checkbox-item {
+        display: inline-flex;
+        align-items: center;
+        gap: $gap-sm;
+        cursor: pointer;
+    }
+
+    &__radio,
+    &__checkbox {
+        accent-color: $color-primary;
+
+        &:focus-visible {
+            outline: 3px solid $color-accent;
+            outline-offset: 2px;
+        }
+    }
+
+    &__input,
+    &__select,
+    &__textarea {
+        width: 100%;
+        max-width: 480px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 15px;
+        color: $color-text;
+        border: 1px solid $color-border;
+        border-radius: 6px;
+        background-color: $bg-card;
+        transition: border-color $transition, box-shadow $transition;
+
+        &:hover {
+            border-color: $color-primary;
+        }
+
+        &:focus-visible {
+            outline: 3px solid $color-accent;
+            outline-offset: 1px;
+        }
+    }
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $gap-sm;
+    }
+}
+
+// Боковая панель
+.aside {
+    background-color: $bg-aside;
+    border: 1px solid #d5e2da;
+    border-radius: $radius;
+    padding: $gap-md;
+
+    &__title {
+        margin: 0 0 6px;
+        font-size: 18px;
+        color: $color-primary-dark;
+    }
+
+    &__text {
+        margin: 0 0 6px;
+    }
+
+    &__contacts {
+        font-style: normal;
+    }
+
+    &__link {
+        color: $color-primary-dark;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 3px solid $color-accent;
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Подвал
+/* Кнопки и форма в карточке питомца */
+.pet-card .button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.donation-form {
+  min-width: 0;
+}
+.donation-form .form__input {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-error { color: #a33; }
+.pet-card .button { margin-top: 8px; }

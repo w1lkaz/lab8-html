@@ -1,0 +1,31 @@
+// Мягкая пастельная цветовая палитра
+$bg-body: #faf8f5;
+$bg-card: #ffffff;
+$bg-soft: #f2efe9;
+$bg-aside: #eef4f0;
+
+$color-primary: #6b8e78;
+$color-primary-dark: #557461;
+$color-accent: #d98a6c;
+$color-accent-dark: #c27456;
+
+$color-text: #3b3a38;
+$color-text-muted: #73706b;
+$color-border: #e3dfd7;
+
+$color-done: #dcebe1;
+$color-pending: #faebd7;
+
+// Типографика и отступы
+$font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+$font-size: 16px;
+$line-height: 1.6;
+
+$max-width-tablet: 960px;
+$max-width-desktop: 1200px;
+
+$gap-sm: 8px;
+$gap-md: 16px;
+$gap-lg: 24px;
+$radius: 10px;
+$transition: 0.25s ease;
